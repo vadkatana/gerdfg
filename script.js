@@ -1,147 +1,87 @@
-const plans = [
-  {
-    id: '1_month',
-    title: '1 месяц',
-    price: '299 ₽',
-    features: ['До 3 устройств', 'Безлимитный трафик', 'Поддержка 24/7'],
-    startParam: 'buy_1m'
-  },
-  {
-    id: '3_months',
-    title: '3 месяца',
-    price: '799 ₽',
-    features: ['До 5 устройств', 'Экономия 11%', 'Быстрые серверы EU/US'],
-    startParam: 'buy_3m'
-  },
-  {
-    id: '12_months',
-    title: '12 месяцев',
-    price: '2490 ₽',
-    features: ['До 10 устройств', 'Экономия 30%', 'Приоритетная поддержка'],
-    startParam: 'buy_12m'
-  }
-];
+const connectBtn = document.getElementById('connect-btn');
+const phoneSection = document.getElementById('phone-section');
+const phoneForm = document.getElementById('phone-form');
+const resultSection = document.getElementById('result');
 
-const instructions = {
-  ios: `
-    <h3>iOS (Streisand / Shadowrocket / Outline)</h3>
-    <ol>
-      <li>Оплати подписку в Telegram-боте.</li>
-      <li>Скопируй выданный ключ/ссылку конфигурации.</li>
-      <li>Открой приложение, нажми «Import» и вставь ключ.</li>
-      <li>Разреши VPN-профиль и включи соединение.</li>
-    </ol>
-  `,
-  android: `
-    <h3>Android (v2rayNG / Hiddify / WireGuard)</h3>
-    <ol>
-      <li>Получи ключ после оплаты в Telegram.</li>
-      <li>Нажми «+» в приложении и импортируй ключ.</li>
-      <li>Проверь выбранный сервер и активируй подключение.</li>
-      <li>Если скорость низкая — переключись на другой регион.</li>
-    </ol>
-  `,
-  desktop: `
-    <h3>Windows / macOS (Hiddify / NekoRay / WireGuard)</h3>
-    <ol>
-      <li>Скачай клиент и установи его.</li>
-      <li>Импортируй конфиг из полученного ключа.</li>
-      <li>Включи режим автозапуска при старте системы.</li>
-      <li>Проверь IP через любой сервис проверки геолокации.</li>
-    </ol>
-  `
-};
+connectBtn.addEventListener('click', () => {
+  phoneSection.classList.remove('hidden');
+  phoneSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 
-function renderPlans() {
-  const root = document.getElementById('plans-grid');
-  root.innerHTML = plans
-    .map(
-      (plan) => `
-        <article class="card plan">
-          <h3>${plan.title}</h3>
-          <p class="price">${plan.price}</p>
-          <ul class="features">
-            ${plan.features.map((feature) => `<li>• ${feature}</li>`).join('')}
-          </ul>
-          <a class="btn primary" target="_blank" rel="noopener"
-             href="https://t.me/Ozerovpn_bot?start=${plan.startParam}">
-            Купить в Telegram
-          </a>
-        </article>
-      `
-    )
-    .join('');
+function normalizePhone(value) {
+  return value.replace(/[^\d+]/g, '');
 }
 
-async function requestKey(payload) {
+function validatePhone(value) {
+  return /^\+\d{10,15}$/.test(value);
+}
+
+function pseudoTelegramId(phone) {
+  const digits = phone.replace(/\D/g, '');
+  return Number(digits.slice(-9));
+}
+
+async function issueTrialByPhone(phone) {
   try {
-    const response = await fetch('/api/issue-key', {
+    const response = await fetch('/api/trial-by-phone', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify({ phone })
     });
 
-    if (!response.ok) throw new Error('Backend not available');
-
+    if (!response.ok) throw new Error('Backend unavailable');
     return await response.json();
   } catch {
     return {
       mode: 'demo',
-      status: 'issued',
-      key: 'vless://demo-key-generated-for-preview',
-      message: 'Demo-режим: подключи backend для настоящей выдачи ключей.'
+      telegramId: pseudoTelegramId(phone),
+      trialDays: 2,
+      traffic: 'Безлимит',
+      key: `vless://trial-2d-${Date.now()}`,
+      buyLink: 'https://t.me/Ozerovpn_bot',
+      message: 'Demo-режим: подключи backend, чтобы определять Telegram ID по номеру телефона безопасно и точно.'
     };
   }
 }
 
-function renderResult(data, telegram, paymentId) {
-  const result = document.getElementById('result');
-  result.classList.remove('hidden');
-  result.innerHTML = `
-    <h4>Ключ сформирован ✅</h4>
-    <p><strong>Telegram:</strong> ${telegram}</p>
-    <p><strong>ID заказа:</strong> ${paymentId}</p>
-    <p><strong>Статус:</strong> ${data.status}</p>
+function renderResult(data, phone) {
+  resultSection.classList.remove('hidden');
+  resultSection.innerHTML = `
+    <h2>Бесплатный ключ выдан ✅</h2>
+    <p><strong>Номер:</strong> ${phone}</p>
+    <p><strong>Telegram ID:</strong> ${data.telegramId}</p>
+    <p><strong>Период:</strong> ${data.trialDays} дня</p>
+    <p><strong>Трафик:</strong> ${data.traffic}</p>
     <p><strong>Ключ:</strong> <code>${data.key}</code></p>
     <p>${data.message ?? ''}</p>
+    <div class="actions">
+      <a class="btn primary" href="${data.buyLink ?? 'https://t.me/Ozerovpn_bot'}" target="_blank" rel="noopener">
+        Купить ключ в Telegram
+      </a>
+      <a class="btn ghost" href="https://t.me/Ozerovpn_bot" target="_blank" rel="noopener">
+        Открыть @Ozerovpn_bot
+      </a>
+    </div>
   `;
+
+  resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-function bindIssueForm() {
-  const form = document.getElementById('issue-form');
+phoneForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
 
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const formData = new FormData(form);
+  const rawPhone = new FormData(phoneForm).get('phone');
+  const phone = normalizePhone(String(rawPhone));
 
-    const payload = {
-      telegram: formData.get('telegram'),
-      paymentId: formData.get('paymentId'),
-      plan: formData.get('plan')
-    };
+  if (!validatePhone(phone)) {
+    resultSection.classList.remove('hidden');
+    resultSection.innerHTML = '<p>Введите корректный номер в международном формате: +79991234567</p>';
+    return;
+  }
 
-    const issueData = await requestKey(payload);
-    renderResult(issueData, payload.telegram, payload.paymentId);
-  });
-}
+  resultSection.classList.remove('hidden');
+  resultSection.innerHTML = '<p>Проверяем номер и выдаём 2-дневный бесплатный ключ...</p>';
 
-function bindInstructionsTabs() {
-  const content = document.getElementById('tab-content');
-  const tabs = document.querySelectorAll('.tab');
-
-  content.innerHTML = instructions.ios;
-
-  tabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      tabs.forEach((item) => item.classList.remove('active'));
-      tab.classList.add('active');
-
-      const key = tab.getAttribute('data-tab');
-      content.innerHTML = instructions[key];
-    });
-  });
-}
-
-renderPlans();
-bindIssueForm();
-bindInstructionsTabs();
+  const data = await issueTrialByPhone(phone);
+  renderResult(data, phone);
+});
