@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OzeroVPN — VPN через Telegram</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="container">
+        <p class="badge">VPN через Telegram</p>
+        <h1>OzeroVPN: продажи, выдача ключей и инструкции в одном сайте</h1>
+        <p class="subtitle">
+          Лендинг, который ведёт в бот <a href="https://t.me/Ozerovpn_bot" target="_blank" rel="noopener">@Ozerovpn_bot</a>,
+          принимает заявки на ключ и показывает понятные шаги подключения.
+        </p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#plans">Выбрать тариф</a>
+          <a class="btn ghost" href="#issue-key">Получить ключ</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section id="plans" class="section container">
+        <h2>Тарифы</h2>
+        <p class="section-subtitle">Настрой цены в <code>script.js</code> под свою экономику.</p>
+
+        <div id="plans-grid" class="plans-grid"></div>
+      </section>
+
+      <section id="issue-key" class="section section-muted">
+        <div class="container">
+          <h2>Выдача VPN-ключа</h2>
+          <p class="section-subtitle">
+            Форма отправляет заявку на backend endpoint <code>/api/issue-key</code>. Если backend ещё не подключен,
+            включается demo-режим с примером ключа.
+          </p>
+
+          <form id="issue-form" class="card form-card">
+            <label>
+              Telegram username
+              <input name="telegram" placeholder="@username" required />
+            </label>
+            <label>
+              ID оплаты / заказа
+              <input name="paymentId" placeholder="PAY-2026-0001" required />
+            </label>
+            <label>
+              Тариф
+              <select name="plan" required>
+                <option value="1_month">1 месяц</option>
+                <option value="3_months">3 месяца</option>
+                <option value="12_months">12 месяцев</option>
+              </select>
+            </label>
+            <button class="btn primary" type="submit">Выдать ключ</button>
+            <p class="hint">
+              Для production подключи сервер, который проверяет оплату и генерирует реальный VLESS/WireGuard/OpenVPN ключ.
+            </p>
+          </form>
+
+          <div id="result" class="card result hidden" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section id="instructions" class="section container">
+        <h2>Инструкция подключения</h2>
+        <p class="section-subtitle">Добавили быстрые шаги для iOS, Android и Windows/macOS.</p>
+
+        <div class="tabs">
+          <button class="tab active" data-tab="ios">iOS</button>
+          <button class="tab" data-tab="android">Android</button>
+          <button class="tab" data-tab="desktop">Windows / macOS</button>
+        </div>
+
+        <article id="tab-content" class="card instruction"></article>
+      </section>
+
+      <section class="section section-muted">
+        <div class="container card cta">
+          <h3>Готово к запуску</h3>
+          <p>
+            Сайт уже ведёт пользователей в бот и собирает заявки на выдачу ключей. Следующий шаг — подключить backend к
+            биллингу и панели VPN.
+          </p>
+          <a class="btn primary" href="https://t.me/Ozerovpn_bot" target="_blank" rel="noopener">Открыть Telegram-бота</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <small>© 2026 OzeroVPN. Все права защищены.</small>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
