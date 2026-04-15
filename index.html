@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OzeroVPN — Подключиться</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="screen">
+      <section class="hero card">
+        <div class="bolt" aria-hidden="true">⚡</div>
+        <h1>Подключиться!</h1>
+        <p class="subtitle">
+          Введи номер телефона — система сверит Telegram ID и выдаст бесплатный VPN-ключ на 2 дня (безлимит).
+        </p>
+        <button id="connect-btn" class="btn primary">Подключиться</button>
+      </section>
+
+      <section id="phone-section" class="card hidden">
+        <h2>Твой номер телефона</h2>
+        <form id="phone-form" class="stack">
+          <label for="phone">Номер (формат: +79991234567)</label>
+          <input id="phone" name="phone" type="tel" placeholder="+79991234567" required />
+          <button type="submit" class="btn primary">Получить бесплатный ключ</button>
+          <p class="hint">
+            В production backend должен безопасно определять Telegram ID по номеру и проверять, что триал не выдавался раньше.
+          </p>
+        </form>
+      </section>
+
+      <section id="result" class="card hidden" aria-live="polite"></section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
